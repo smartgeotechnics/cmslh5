@@ -5,7 +5,7 @@ Thanks for your interest in contributing. This document covers how to set up a d
 ## Development setup
 
 ```bash
-git clone https://github.com/sksinha/cmslh5.git
+git clone https://github.com/smartgeomechanics/cmslh5.git
 cd cmslh5
 python -m venv .venv
 source .venv/bin/activate

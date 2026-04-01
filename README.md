@@ -55,7 +55,7 @@ pip install cmslh5[plot]
 pip install cmslh5[all]
 
 # Development
-git clone https://github.com/sksinha/cmslh5.git
+git clone https://github.com/smartgeomechanics/cmslh5.git
 cd cmslh5
 pip install -e ".[dev]"
 ```
@@ -386,7 +386,7 @@ cmslh5/
 Contributions are welcome. Please open an issue first to discuss what you'd like to change.
 
 ```bash
-git clone https://github.com/sksinha/cmslh5.git
+git clone https://github.com/smartgeomechanics/cmslh5.git
 cd cmslh5
 pip install -e ".[dev]"
 pytest
@@ -408,7 +408,7 @@ If you use `cmslh5` in your research, please cite:
 @software{cmslh5,
   author = {Sinha, S. K.},
   title = {cmslh5: Read, write, and analyse COMSOL simulation results in HDF5},
-  url = {https://github.com/sksinha/cmslh5},
+  url = {https://github.com/smartgeomechanics/cmslh5},
   year = {2025},
 }
 ```
