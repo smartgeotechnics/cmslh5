@@ -95,7 +95,8 @@ class CmslH5Reader:
             sg = ag[key]
             times = np.array(sg['Times']) if 'Times' in sg else np.array([0.0])
             fields = [k for k in sg.keys() if k != 'Times']
-            label = str(sg.attrs.get('comsol_study_label', key))
+            _lbl = sg.attrs.get('comsol_study_label', key)
+            label = _lbl.decode() if isinstance(_lbl, bytes) else str(_lbl)
             is_td = bool(sg.attrs.get('is_time_dependent', len(times) > 1))
             field_info = {}
             for fname in fields:
