@@ -3,9 +3,11 @@ Console entry point for cmslh5-convert.
 """
 
 import sys
+from cmslh5._path_setup import ensure_scripts_on_path
 
 
 def main():
+    ensure_scripts_on_path()
     try:
         from cmslh5.convert import main as convert_main
     except ImportError as exc:
