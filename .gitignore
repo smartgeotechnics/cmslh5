@@ -53,3 +53,14 @@ MANIFEST
 # Secrets
 .env
 .env.local
+
+# Claude Code
+.claude/
+
+# SSH keys
+*.pub
+eval\ *
+
+# Test artifacts
+tests/outputs/
+tests/scripts/
