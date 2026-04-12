@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.6] — 2026-04-12
+
+### Added
+- `extract_node_time_history(nodes, components, study, index_base)`: extract full time histories for one or more mesh nodes by 1-based node label (default) or 0-based position index (`index_base=0`). Returns `times`, `node_ids`, `node_indices`, `coords`, `data`, and `units` — reads only the requested HDF5 rows, never the full field.
+- `node_ids()`: return the 1-based node labels stored in `/Model/Nodes/Id`.
+
+### Improved
+- `probe_point` and `extract_along_line` now use `_read_component_at_time`, reading at most 2 HDF5 timestep slices instead of the full `(N, T)` matrix — substantially lower memory and I/O on large files with node-major chunking.
+- `extract_time_history` now queries the KDTree first and loads only the `k` nearest nodes via `_read_component_nodes`, then applies vectorised IDW weights across all timesteps at once — avoids allocating the full field for large models.
+- `extract_components_along_line` uses the same single-time slice approach as `extract_along_line`.
+
 ## [0.1.0] — 2025-XX-XX
 
 ### Added

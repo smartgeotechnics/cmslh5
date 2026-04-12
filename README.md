@@ -31,7 +31,8 @@ COMSOL's native `.mph` format is proprietary and requires a running COMSOL serve
 | **Interpolate** | Temporal interpolation between stored timesteps; spatial IDW interpolation to arbitrary points |
 | **Line extraction** | Sample any field along parametric curves defined by equations in x, y, z |
 | **Point probes** | Evaluate any component at any spatial point and time |
-| **Time histories** | Extract full time series at monitoring points |
+| **Node time histories** | Extract full time series at specific mesh nodes by node ID |
+| **Time histories** | IDW-interpolated time series at arbitrary spatial coordinates |
 | **Compare** | Diff two `.cmslh5` files field-by-field for regression testing |
 | **Statistics** | Time-average, RMS, min/max, FFT at points |
 | **Export** | Write to CSV, VTK (for ParaView via meshio) |
@@ -179,6 +180,9 @@ print(f'Nearest mesh node: {p["nearest_distance"]:.2e} m away')
 
 ### 6. Time history at a monitoring point
 
+IDW-interpolated time series at an arbitrary spatial coordinate. Only the `k`
+nearest mesh nodes are loaded — the full field is never read into memory.
+
 ```python
 th = reader.extract_time_history('vx', point=[0.25, 0.0, 0.0])
 
@@ -189,7 +193,72 @@ plt.ylabel(f'vx [{th["unit"]}]')
 plt.show()
 ```
 
-### 7. Statistical analysis
+### 7. Extract time history at specific mesh nodes
+
+Use `extract_node_time_history` when you know the exact node IDs (e.g. from a
+COMSOL probe, a monitoring set, or a previous nearest-node lookup). It reads
+only the requested rows from HDF5 — no full-field allocation.
+
+```python
+# Single node by 1-based label (default)
+result = reader.extract_node_time_history(
+    nodes=42,
+    components='T',
+)
+
+times = result['times']           # (T,)  float64
+T     = result['data']['T']       # (1, T) float64
+coords = result['coords']         # (1, 3) node coordinates
+print(f'Node {result["node_ids"][0]}  at {coords[0]}')
+
+import matplotlib.pyplot as plt
+plt.plot(times, T[0])
+plt.xlabel('Time [s]')
+plt.ylabel(f'T [{result["units"]["T"]}]')
+plt.show()
+```
+
+```python
+# Multiple nodes, multiple components
+result = reader.extract_node_time_history(
+    nodes=[101, 202, 303],
+    components=['vx', 'vy', 'p'],
+)
+
+times = result['times']
+vx    = result['data']['vx']   # (3, T)
+p     = result['data']['p']    # (3, T)
+```
+
+```python
+# 0-based position indices instead of 1-based node labels
+result = reader.extract_node_time_history(
+    nodes=[0, 99, 999],
+    components='T',
+    index_base=0,
+)
+```
+
+The returned dict contains:
+
+| Key | Shape | Description |
+|---|---|---|
+| `times` | `(T,)` | Timestep values in seconds |
+| `node_ids` | `(N,)` | 1-based node labels |
+| `node_indices` | `(N,)` | 0-based position indices |
+| `coords` | `(N, 3)` | Node coordinates |
+| `data` | dict | `component → (N, T)` float64 arrays |
+| `units` | dict | `component → unit string` |
+| `study` | str | Study label |
+
+To look up available node IDs:
+
+```python
+ids = reader.node_ids()   # (N,) int32, 1-based
+print(f'Node labels: {ids[0]} .. {ids[-1]}')
+```
+
+### 8. Statistical analysis
 
 ```python
 from cmslh5.stats import time_average, fft_at_point, field_statistics
@@ -206,7 +275,7 @@ stats = field_statistics(reader, 'T', time=1.0)
 print(f'T range: [{stats["min"]:.1f}, {stats["max"]:.1f}] {stats["unit"]}')
 ```
 
-### 8. Compare two simulation results
+### 9. Compare two simulation results
 
 ```python
 from cmslh5 import compare_files
@@ -228,7 +297,7 @@ Mesh match: False  (A=312,456 nodes, B=1,245,678 nodes)
 Overall: DIFFERENCES FOUND
 ```
 
-### 9. Export to other formats
+### 10. Export to other formats
 
 ```python
 from cmslh5.export import to_csv, to_vtk, line_to_csv
@@ -245,7 +314,7 @@ line_to_csv('centreline_T.csv', result)
 to_vtk(reader, 'output.vtk', time=1.0)
 ```
 
-### 10. ParaView plugin
+### 11. ParaView plugin
 
 ```
 1. pvpython -m pip install h5py
